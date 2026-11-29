@@ -1,6 +1,8 @@
 package com.rectabags.backend.service;
 
 import java.util.List;
+import java.time.LocalDate;
+import java.time.ZoneId;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -62,6 +64,7 @@ public class UsuarioService {
         validarNombreYApellido(req);
         validarContrasena(req.contrasena(), true);
         validarContacto(req);
+        validarFechaNacimiento(req.fechaNacimiento());
 
         if (usuarioRepository.existsByCorreo(correo)) {
             throw new NegocioException("Ya existe un usuario con ese correo.");
@@ -80,6 +83,7 @@ public class UsuarioService {
         usuario.setRegion(textoOpcional(req.region()));
         usuario.setComuna(textoOpcional(req.comuna()));
         usuario.setDireccion(textoOpcional(req.direccion()));
+        usuario.setFechaNacimiento(req.fechaNacimiento());
         usuario.setRol(rol);
 
         return UsuarioDTO.de(usuarioRepository.save(usuario));
@@ -128,6 +132,7 @@ public class UsuarioService {
         validarNombreYApellido(req);
         validarContrasena(req.contrasena(), false);
         validarContacto(req);
+        validarFechaNacimiento(req.fechaNacimiento());
 
         if (usuarioRepository.existsByCorreoAndIdUsuarioNot(correo, id)) {
             throw new NegocioException("Ya existe un usuario con ese correo.");
@@ -144,6 +149,7 @@ public class UsuarioService {
         usuario.setRegion(textoOpcional(req.region()));
         usuario.setComuna(textoOpcional(req.comuna()));
         usuario.setDireccion(textoOpcional(req.direccion()));
+        usuario.setFechaNacimiento(req.fechaNacimiento());
         usuario.setRol(req.rol());
 
         // La contraseña solo cambia si viene una nueva
@@ -193,6 +199,7 @@ public class UsuarioService {
         validarNombreYApellido(req);
         validarContrasena(req.contrasena(), false);
         validarContacto(req);
+        validarFechaNacimiento(req.fechaNacimiento());
 
         usuario.setNombre(req.nombre().trim());
         usuario.setApellido(req.apellido().trim());
@@ -200,6 +207,7 @@ public class UsuarioService {
         usuario.setRegion(textoOpcional(req.region()));
         usuario.setComuna(textoOpcional(req.comuna()));
         usuario.setDireccion(textoOpcional(req.direccion()));
+        usuario.setFechaNacimiento(req.fechaNacimiento());
 
         if (hayTexto(req.contrasena())) {
             usuario.setContrasena(passwordEncoder.encode(req.contrasena()));
@@ -211,6 +219,12 @@ public class UsuarioService {
     // ------------------------------------------------------------------
     // Validaciones
     // ------------------------------------------------------------------
+
+    private void validarFechaNacimiento(LocalDate fecha) {
+        if (fecha != null && fecha.isAfter(LocalDate.now(ZoneId.of("America/Santiago")))) {
+            throw new NegocioException("La fecha de nacimiento no puede ser futura.");
+        }
+    }
 
     private void validarRun(String run) {
         if (!RunUtil.esValido(run)) {

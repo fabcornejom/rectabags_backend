@@ -49,7 +49,7 @@ class UsuarioServiceTest {
         solicitudValida = new UsuarioRequest(
                 "123456785", "Ana", "Pérez", "ana@gmail.com", "Clave123",
                 "912345678", "Región Metropolitana", "Santiago", "Calle 1 #23",
-                Rol.CLIENTE);
+                Rol.CLIENTE, null);
     }
 
     private Usuario usuarioExistente(Long id, Rol rol) {
@@ -70,7 +70,7 @@ class UsuarioServiceTest {
     @Test
     void registrar_rechazaCorreoConMasDeUnaArroba() {
         UsuarioRequest datos = new UsuarioRequest("123456785", "Ana", "Perez", "a@@gmail.com", "Clave123",
-                "912345678", null, null, null, Rol.CLIENTE);
+                "912345678", null, null, null, Rol.CLIENTE, null);
         assertThrows(NegocioException.class, () -> usuarioService.registrar(datos));
         verify(usuarioRepository, never()).save(any());
     }
@@ -80,7 +80,7 @@ class UsuarioServiceTest {
         when(passwordEncoder.encode("Clave123")).thenReturn("HASH");
         when(usuarioRepository.save(any(Usuario.class))).thenAnswer(inv -> inv.getArgument(0));
         UsuarioRequest datos = new UsuarioRequest("123456785", "Ana", "a".repeat(100), "ana@gmail.com", "Clave123",
-                "912345678", null, null, "d".repeat(300), Rol.CLIENTE);
+                "912345678", null, null, "d".repeat(300), Rol.CLIENTE, null);
         UsuarioDTO resultado = usuarioService.registrar(datos);
         assertEquals(100, resultado.apellido().length());
         assertEquals(300, resultado.direccion().length());
@@ -89,8 +89,8 @@ class UsuarioServiceTest {
     @Test
     void registrar_rechazaLosCaracteresQueExcedenLosMaximos() {
         for (UsuarioRequest datos : java.util.List.of(
-                new UsuarioRequest("123456785", "Ana", "a".repeat(101), "ana@gmail.com", "Clave123", "912345678", null, null, "Calle 1", Rol.CLIENTE),
-                new UsuarioRequest("123456785", "Ana", "Perez", "ana@gmail.com", "Clave123", "912345678", null, null, "d".repeat(301), Rol.CLIENTE))) {
+                new UsuarioRequest("123456785", "Ana", "a".repeat(101), "ana@gmail.com", "Clave123", "912345678", null, null, "Calle 1", Rol.CLIENTE, null),
+                new UsuarioRequest("123456785", "Ana", "Perez", "ana@gmail.com", "Clave123", "912345678", null, null, "d".repeat(301), Rol.CLIENTE, null))) {
             assertThrows(NegocioException.class, () -> usuarioService.registrar(datos));
         }
         verify(usuarioRepository, never()).save(any());
@@ -131,7 +131,7 @@ class UsuarioServiceTest {
     void crear_runInvalido_lanzaError() {
         UsuarioRequest conRunMalo = new UsuarioRequest(
                 "123456789", "Ana", "Pérez", "ana@gmail.com", "Clave123",
-                null, "Región Metropolitana", "Santiago", "Calle 1 #23", Rol.CLIENTE);
+                null, "Región Metropolitana", "Santiago", "Calle 1 #23", Rol.CLIENTE, null);
 
         NegocioException error = assertThrows(NegocioException.class,
                 () -> usuarioService.crear(conRunMalo));
@@ -144,7 +144,7 @@ class UsuarioServiceTest {
     void crear_correoConDominioNoPermitido_lanzaError() {
         UsuarioRequest conCorreoMalo = new UsuarioRequest(
                 "123456785", "Ana", "Pérez", "ana@hotmail.com", "Clave123",
-                null, "Región Metropolitana", "Santiago", "Calle 1 #23", Rol.CLIENTE);
+                null, "Región Metropolitana", "Santiago", "Calle 1 #23", Rol.CLIENTE, null);
 
         assertThrows(NegocioException.class, () -> usuarioService.crear(conCorreoMalo));
         verify(usuarioRepository, never()).save(any());
@@ -154,7 +154,7 @@ class UsuarioServiceTest {
     void crear_contrasenaMuyCorta_lanzaError() {
         UsuarioRequest conClaveCorta = new UsuarioRequest(
                 "123456785", "Ana", "Pérez", "ana@gmail.com", "abc",
-                null, "Región Metropolitana", "Santiago", "Calle 1 #23", Rol.CLIENTE);
+                null, "Región Metropolitana", "Santiago", "Calle 1 #23", Rol.CLIENTE, null);
 
         assertThrows(NegocioException.class, () -> usuarioService.crear(conClaveCorta));
     }
@@ -165,7 +165,7 @@ class UsuarioServiceTest {
     void registrar_siempreCreaCliente_aunqueIntentenPonerseAdmin() {
         UsuarioRequest intentoAdmin = new UsuarioRequest(
                 "123456785", "Ana", "Pérez", "ana@gmail.com", "Clave123",
-                null, "Región Metropolitana", "Santiago", "Calle 1 #23", Rol.ADMIN);
+                null, "Región Metropolitana", "Santiago", "Calle 1 #23", Rol.ADMIN, null);
 
         when(usuarioRepository.existsByCorreo("ana@gmail.com")).thenReturn(false);
         when(usuarioRepository.existsByRun("123456785")).thenReturn(false);
@@ -186,7 +186,7 @@ class UsuarioServiceTest {
 
         UsuarioRequest intentaBajarseElRol = new UsuarioRequest(
                 "123456785", "Ana", "Pérez", "ana@gmail.com", null,
-                null, "Región Metropolitana", "Santiago", "Calle 1 #23", Rol.CLIENTE);
+                null, "Región Metropolitana", "Santiago", "Calle 1 #23", Rol.CLIENTE, null);
 
         NegocioException error = assertThrows(NegocioException.class,
                 () -> usuarioService.actualizar(1L, intentaBajarseElRol, 1L));
@@ -205,7 +205,7 @@ class UsuarioServiceTest {
 
         UsuarioRequest aVendedor = new UsuarioRequest(
                 "123456785", "Ana", "Pérez", "ana@gmail.com", null,
-                null, "Región Metropolitana", "Santiago", "Calle 1 #23", Rol.VENDEDOR);
+                null, "Región Metropolitana", "Santiago", "Calle 1 #23", Rol.VENDEDOR, null);
 
         UsuarioDTO resultado = usuarioService.actualizar(2L, aVendedor, 1L);
 

@@ -62,6 +62,20 @@ liberarlo o autorizar explícitamente el nuevo origen. Para comprobar los puerto
 previstos sin sustituciones automáticas, usar `npm run dev -- --port 5173 --strictPort`
 o `npm run preview -- --port 4173 --strictPort`.
 
+## Fecha de nacimiento opcional
+
+Registro, alta y edición administrativa y `/usuarios/me` aceptan y devuelven
+`fechaNacimiento` como fecha `AAAA-MM-DD`, sin hora. Es opcional: `null` permite
+dejarla vacía o borrarla al editar. Las actualizaciones son PUT; omitir el campo
+también equivale a `null`. Se rechazan fechas futuras respecto del día de
+`America/Santiago`; no se exige una edad mínima. El login incluye el dato dentro
+de `usuario`, y la ubicación de la cuenta continúa siendo opcional.
+
+La columna `usuario.fecha_nacimiento` es `DATE` y admite NULL. Para una base
+anterior se incluye `sql/migraciones/20261129_usuario_fecha_nacimiento.sql`;
+es idempotente y no inventa fechas para los usuarios existentes. La configuración
+local `ddl-auto=update` también crea la columna al iniciar esta versión.
+
 ## Pruebas
 
 Ejecutar `./mvnw.cmd test` con PostgreSQL disponible y `DB_PASSWORD` configurada.

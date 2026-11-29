@@ -2,6 +2,7 @@ package com.rectabags.backend.dto;
 
 import com.rectabags.backend.model.Rol;
 import com.rectabags.backend.model.Usuario;
+import java.time.LocalDate;
 
 /*
  * Lo que el backend devuelve de un usuario.
@@ -17,7 +18,8 @@ public record UsuarioDTO(
         String region,
         String comuna,
         String direccion,
-        Rol rol) {
+        Rol rol,
+        LocalDate fechaNacimiento) {
 
     public static UsuarioDTO de(Usuario u) {
         return new UsuarioDTO(
@@ -30,6 +32,7 @@ public record UsuarioDTO(
                 u.getRegion(),
                 u.getComuna(),
                 u.getDireccion(),
-                u.getRol());
+                u.getRol(),
+                u.getFechaNacimiento());
     }
 }

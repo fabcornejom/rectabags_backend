@@ -1,6 +1,7 @@
 package com.rectabags.backend.dto;
 
 import com.rectabags.backend.model.Rol;
+import java.time.LocalDate;
 
 /*
  * Datos que envía el frontend para registrar, crear o editar un usuario.
@@ -19,5 +20,6 @@ public record UsuarioRequest(
         String region,
         String comuna,
         String direccion,
-        Rol rol) {
+        Rol rol,
+        LocalDate fechaNacimiento) {
 }

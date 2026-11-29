@@ -2,6 +2,7 @@ package com.rectabags.backend.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "usuario")
@@ -43,6 +44,9 @@ public class Usuario {
 
     @Column(length = 300)
     private String direccion;
+
+    @Column(name = "fecha_nacimiento")
+    private LocalDate fechaNacimiento;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
