@@ -1,8 +1,10 @@
 package com.rectabags.backend.config;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -24,6 +26,7 @@ import com.rectabags.backend.security.JwtFilter;
 import com.rectabags.backend.security.JwtUtil;
 
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.DispatcherType;
 
 /*
  * Seguridad DEFINITIVA (reemplaza la temporal del Paso 0).
@@ -66,6 +69,9 @@ public class SecurityConfig {
                         "No tienes permiso para realizar esta acción.")))
 
             .authorizeHttpRequests(auth -> auth
+
+                // Un error interno conserva su estado HTTP; no es un nuevo login.
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 
                 // Swagger
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
@@ -113,11 +119,13 @@ public class SecurityConfig {
         respuesta.getWriter().write("{\"mensaje\":\"" + mensaje + "\"}");
     }
 
-    // Permite que el frontend (React en el puerto 5173) llame al backend
+    // Orígenes exactos configurables para desarrollo, vista previa u otro entorno.
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value("${app.cors.allowed-origins}") String allowedOrigins) {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of("http://localhost:5173"));
+        config.setAllowedOrigins(Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim).filter(origin -> !origin.isEmpty()).toList());
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
 

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.NoSuchElementException;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.rectabags.backend.dto.ProductoRequest;
 import com.rectabags.backend.model.Categoria;
@@ -61,9 +62,11 @@ public class ProductoService {
     }
 
 
+    @Transactional
     public Producto actualizar(Long id, ProductoRequest datos) {
 
-        Producto producto = buscarPorId(id);
+        Producto producto = productoRepository.buscarParaActualizar(id)
+                .orElseThrow(() -> new NoSuchElementException("Producto no encontrado."));
 
         validar(datos);
 
@@ -79,9 +82,11 @@ public class ProductoService {
 
     // Borrado lógico: no se borra de la tabla, solo se desactiva.
     // Así las boletas antiguas siguen funcionando.
+    @Transactional
     public void eliminar(Long id) {
 
-        Producto producto = buscarPorId(id);
+        Producto producto = productoRepository.buscarParaActualizar(id)
+                .orElseThrow(() -> new NoSuchElementException("Producto no encontrado."));
 
         producto.setActivo(false);
         productoRepository.save(producto);
@@ -125,9 +130,9 @@ public class ProductoService {
             throw new IllegalArgumentException("El nombre no puede superar 100 caracteres.");
         }
 
-        // Descripción: opcional, máx. 200
-        if (datos.descripcion() != null && datos.descripcion().length() > 200) {
-            throw new IllegalArgumentException("La descripción no puede superar 200 caracteres.");
+        // Descripción: opcional, máx. 500
+        if (datos.descripcion() != null && datos.descripcion().length() > 500) {
+            throw new IllegalArgumentException("La descripción no puede superar 500 caracteres.");
         }
 
         // Precio: requerido, mínimo 0 (puede tener decimales)

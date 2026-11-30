@@ -1,6 +1,8 @@
 package com.rectabags.backend.service;
 
 import java.util.List;
+import java.time.LocalDate;
+import java.time.ZoneId;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,9 +24,6 @@ import com.rectabags.backend.util.RunUtil;
  */
 @Service
 public class UsuarioService {
-
-    private static final List<String> DOMINIOS_PERMITIDOS =
-            List.of("@duoc.cl", "@profesor.duoc.cl", "@gmail.com");
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
@@ -65,6 +64,7 @@ public class UsuarioService {
         validarNombreYApellido(req);
         validarContrasena(req.contrasena(), true);
         validarContacto(req);
+        validarFechaNacimiento(req.fechaNacimiento());
 
         if (usuarioRepository.existsByCorreo(correo)) {
             throw new NegocioException("Ya existe un usuario con ese correo.");
@@ -83,6 +83,7 @@ public class UsuarioService {
         usuario.setRegion(textoOpcional(req.region()));
         usuario.setComuna(textoOpcional(req.comuna()));
         usuario.setDireccion(textoOpcional(req.direccion()));
+        usuario.setFechaNacimiento(req.fechaNacimiento());
         usuario.setRol(rol);
 
         return UsuarioDTO.de(usuarioRepository.save(usuario));
@@ -131,6 +132,7 @@ public class UsuarioService {
         validarNombreYApellido(req);
         validarContrasena(req.contrasena(), false);
         validarContacto(req);
+        validarFechaNacimiento(req.fechaNacimiento());
 
         if (usuarioRepository.existsByCorreoAndIdUsuarioNot(correo, id)) {
             throw new NegocioException("Ya existe un usuario con ese correo.");
@@ -147,6 +149,7 @@ public class UsuarioService {
         usuario.setRegion(textoOpcional(req.region()));
         usuario.setComuna(textoOpcional(req.comuna()));
         usuario.setDireccion(textoOpcional(req.direccion()));
+        usuario.setFechaNacimiento(req.fechaNacimiento());
         usuario.setRol(req.rol());
 
         // La contraseña solo cambia si viene una nueva
@@ -196,6 +199,7 @@ public class UsuarioService {
         validarNombreYApellido(req);
         validarContrasena(req.contrasena(), false);
         validarContacto(req);
+        validarFechaNacimiento(req.fechaNacimiento());
 
         usuario.setNombre(req.nombre().trim());
         usuario.setApellido(req.apellido().trim());
@@ -203,6 +207,7 @@ public class UsuarioService {
         usuario.setRegion(textoOpcional(req.region()));
         usuario.setComuna(textoOpcional(req.comuna()));
         usuario.setDireccion(textoOpcional(req.direccion()));
+        usuario.setFechaNacimiento(req.fechaNacimiento());
 
         if (hayTexto(req.contrasena())) {
             usuario.setContrasena(passwordEncoder.encode(req.contrasena()));
@@ -214,6 +219,12 @@ public class UsuarioService {
     // ------------------------------------------------------------------
     // Validaciones
     // ------------------------------------------------------------------
+
+    private void validarFechaNacimiento(LocalDate fecha) {
+        if (fecha != null && fecha.isAfter(LocalDate.now(ZoneId.of("America/Santiago")))) {
+            throw new NegocioException("La fecha de nacimiento no puede ser futura.");
+        }
+    }
 
     private void validarRun(String run) {
         if (!RunUtil.esValido(run)) {
@@ -231,10 +242,7 @@ public class UsuarioService {
             throw new NegocioException("El correo no puede superar los 100 caracteres.");
         }
 
-        boolean dominioPermitido = DOMINIOS_PERMITIDOS.stream().anyMatch(correo::endsWith);
-        boolean tieneArroba = correo.indexOf('@') > 0;
-
-        if (!tieneArroba || !dominioPermitido) {
+        if (!correo.matches("^[^\\s@]+@(duoc\\.cl|profesor\\.duoc\\.cl|gmail\\.com)$")) {
             throw new NegocioException(
                     "El correo debe ser @duoc.cl, @profesor.duoc.cl o @gmail.com.");
         }
@@ -251,8 +259,8 @@ public class UsuarioService {
         if (!hayTexto(req.apellido())) {
             throw new NegocioException("El apellido es obligatorio.");
         }
-        if (req.apellido().trim().length() > 50) {
-            throw new NegocioException("El apellido no puede superar los 50 caracteres.");
+        if (req.apellido().trim().length() > 100) {
+            throw new NegocioException("El apellido no puede superar los 100 caracteres.");
         }
     }
 
@@ -281,8 +289,8 @@ public class UsuarioService {
         if (largo(req.telefono()) > 20) {
             throw new NegocioException("El teléfono no puede superar los 20 caracteres.");
         }
-        if (largo(req.direccion()) > 120) {
-            throw new NegocioException("La dirección no puede superar los 120 caracteres.");
+        if (largo(req.direccion()) > 300) {
+            throw new NegocioException("La dirección no puede superar los 300 caracteres.");
         }
         if (largo(req.region()) > 30 || largo(req.comuna()) > 30) {
             throw new NegocioException("La región y la comuna no pueden superar los 30 caracteres.");
