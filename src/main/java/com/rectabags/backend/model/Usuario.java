@@ -2,6 +2,7 @@ package com.rectabags.backend.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "usuario")
@@ -22,7 +23,7 @@ public class Usuario {
     @Column(nullable = false, length = 50)
     private String nombre;
 
-    @Column(nullable = false, length = 50)
+    @Column(nullable = false, length = 100)
     private String apellido;
 
     @Column(nullable = false, unique = true, length = 100)
@@ -34,14 +35,18 @@ public class Usuario {
     @Column(length = 20)
     private String telefono;
 
-    @Column(nullable = false, length = 30)
+    // Opcionales: se piden en el Checkout, no al registrarse
+    @Column(length = 30)
     private String region;
 
-    @Column(nullable = false, length = 30)
+    @Column(length = 30)
     private String comuna;
 
-    @Column(nullable = false, length = 120)
+    @Column(length = 300)
     private String direccion;
+
+    @Column(name = "fecha_nacimiento")
+    private LocalDate fechaNacimiento;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
