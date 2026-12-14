@@ -1,5 +1,11 @@
 # Backend de RectaBags
 
+| Recurso | Enlace |
+|---|---|
+| **Backend (este repositorio)** | https://github.com/fabcornejom/rectabags_backend |
+| **Frontend (React)** | https://github.com/AcxelGonzalez/Rectabagsweb-React |
+| **Swagger** | `http://localhost:8080/swagger-ui/index.html` (con la aplicación encendida) |
+
 Requiere Java 17 o compatible, PostgreSQL y una base `rectabags` con su usuario configurado.
 
 ## Configuración local
