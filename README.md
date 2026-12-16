@@ -84,9 +84,79 @@ local `ddl-auto=update` también crea la columna al iniciar esta versión.
 
 ## Pruebas
 
-Ejecutar `./mvnw.cmd test` con PostgreSQL disponible y `DB_PASSWORD` configurada.
-Los tests de Spring activan el perfil `test` y generan una clave JWT efímera;
-no utilizan ni publican la clave del entorno normal.
+El backend cuenta con pruebas automatizadas utilizando JUnit y Mockito,
+que permiten verificar la lógica de negocio, autenticación, seguridad,
+controladores y persistencia de datos.
+
+Las pruebas se encuentran en `src/test/java/com/rectabags/backend/`
+y sus dependencias están configuradas en `pom.xml`.
+
+### Ejecutar todas las pruebas
+
+**Windows:**
+
+```powershell
+.\mvnw.cmd test
+```
+
+**Linux:**
+
+```bash
+./mvnw test
+```
+
+En Linux, si el archivo no tiene permisos de ejecución:
+
+```bash
+chmod +x mvnw
+```
+
+### Ejecutar pruebas individuales
+
+| Prueba | Windows | Linux |
+|---|---|---|
+| JWT | `.\mvnw.cmd test "-Dtest=JwtUtilTest"` | `./mvnw test -Dtest=JwtUtilTest` |
+| Autenticación | `.\mvnw.cmd test "-Dtest=AuthServiceTest"` | `./mvnw test -Dtest=AuthServiceTest` |
+| CORS | `.\mvnw.cmd test "-Dtest=CorsHttpTest"` | `./mvnw test -Dtest=CorsHttpTest` |
+| Configuración CORS | `.\mvnw.cmd test "-Dtest=CorsConfiguracionTest"` | `./mvnw test -Dtest=CorsConfiguracionTest` |
+| Productos | `.\mvnw.cmd test "-Dtest=ProductoServiceTest"` | `./mvnw test -Dtest=ProductoServiceTest` |
+| Categorías | `.\mvnw.cmd test "-Dtest=CategoriaServiceTest"` | `./mvnw test -Dtest=CategoriaServiceTest` |
+| Usuarios | `.\mvnw.cmd test "-Dtest=UsuarioServiceTest"` | `./mvnw test -Dtest=UsuarioServiceTest` |
+| Boletas | `.\mvnw.cmd test "-Dtest=BoletaServiceTest"` | `./mvnw test -Dtest=BoletaServiceTest` |
+| Reportes | `.\mvnw.cmd test "-Dtest=ReporteServiceTest"` | `./mvnw test -Dtest=ReporteServiceTest` |
+
+### Ejecutar una prueba específica
+
+También es posible ejecutar un método de prueba dentro de una clase.
+Por ejemplo, comprobar que un token JWT vencido sea rechazado.
+
+**Windows:**
+
+```powershell
+.\mvnw.cmd test "-Dtest=JwtUtilTest#tokenVencido_esRechazado"
+```
+
+**Linux:**
+
+```bash
+./mvnw test -Dtest=JwtUtilTest#tokenVencido_esRechazado
+```
+
+### Resultados de las pruebas
+
+Al finalizar la ejecución, Maven muestra un resumen en la terminal:
+
+- `Tests run`: cantidad de pruebas ejecutadas.
+- `Failures`: pruebas que no obtuvieron el resultado esperado.
+- `Errors`: errores ocurridos durante la ejecución.
+- `Skipped`: pruebas omitidas.
+- `BUILD SUCCESS`: ejecución completada correctamente.
+- `BUILD FAILURE`: ejecución finalizada con errores.
+
+Los informes detallados se generan en `target/surefire-reports/`.
+
+Actualmente, el backend no tiene configurada una herramienta de medición
+de cobertura de código como JaCoCo.
 
 Si una credencial estuvo versionada, retirarla del archivo actual no la elimina
 del historial: debe renovarse. Cambiar la clave JWT invalida los tokens anteriores
